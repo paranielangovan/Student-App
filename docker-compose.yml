@@ -9,11 +9,21 @@ services:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    # Tells Docker how to check if THIS container is actually ready,
+    # not just started. pg_isready checks Postgres can accept connections.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   app:
     build: .
     depends_on:
-      - db
+      db:
+        # Now app won't even START until db passes its healthcheck —
+        # a real fix, not just a hopeful ordering.
+        condition: service_healthy
     environment:
       DB_HOST: db
       DB_NAME: studentdb
