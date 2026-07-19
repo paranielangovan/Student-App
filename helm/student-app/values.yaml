@@ -1,0 +1,42 @@
+replicaCount: 2
+
+image:
+  repository: ""     # overridden by --set image.repository in CI
+  tag: "latest"       # overridden by --set image.tag in CI
+  pullPolicy: IfNotPresent
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+livenessProbe:
+  path: /healthz
+  initialDelaySeconds: 15
+  periodSeconds: 20
+
+readinessProbe:
+  path: /ready
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+# CloudWatch Container Insights reads standard pod/container metrics
+# automatically once the EKS addon is enabled — no app-side changes needed.
+labels:
+  app: student-app
